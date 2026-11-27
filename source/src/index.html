@@ -713,9 +713,9 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 <section class="promises">
   <div class="wrap">
     <div class="art art-round"><img src="https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/content-s1-img-1.2603161238083.png" data-par="0,-22,1" alt="A Prestige Plumbing Werks technician at work" width="1000" height="1000" loading="lazy" decoding="async"></div>
-    <div class="promise"><h2 class="p-h">One price.<br>Before we start.</h2><p>A flat-rate price you approve before any work begins. No add-ons appear later.</p></div>
-    <div class="promise"><h2 class="p-h">No fix,<br>no pay.</h2><p>If the diagnostic visit doesn't solve the problem, there's no charge for it.</p></div>
-    <div class="promise"><h2 class="p-h">Your home,<br>left clean.</h2><p>Covered floors, stocked vans so most repairs finish in one visit, and a tidy exit.</p></div>
+    <div class="promise"><h2 class="p-h">One price. <br>Before we start.</h2><p>A flat-rate price you approve before any work begins. No add-ons appear later.</p></div>
+    <div class="promise"><h2 class="p-h">No fix, <br>no pay.</h2><p>If the diagnostic visit doesn't solve the problem, there's no charge for it.</p></div>
+    <div class="promise"><h2 class="p-h">Your home, <br>left clean.</h2><p>Covered floors, stocked vans so most repairs finish in one visit, and a tidy exit.</p></div>
   </div>
 </section>
 
@@ -912,6 +912,7 @@ function renderOrder(){
 function press(group, el){ group.querySelectorAll("[aria-pressed]").forEach(b => b.setAttribute("aria-pressed", b === el)); }
 
 var go = function(n, focus = true){
+  document.querySelector(".desk").classList.toggle("started", n > 1);
   step = n;
   panels.forEach(p => p.classList.toggle("on", +p.dataset.p === n));
   $("back").hidden = n === 1 || n === 5;
@@ -1020,7 +1021,7 @@ const _go = go; go = function(n, focus){ track("booking_step", {step:n, area:S.a
   groups.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add("rv"); el.style.setProperty("--d", Math.min(i, 8)); rv.push(el); }));
   const road = document.querySelector(".road");
   if ("IntersectionObserver" in window && !reduce){
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target); } }), {rootMargin: innerWidth < 700 ? "0px 0px 12% 0px" : "0px 0px -8% 0px"});
     rv.forEach(el => io.observe(el)); if (road) io.observe(road);
   } else { rv.forEach(el => el.classList.add("seen")); road && road.classList.add("seen"); }
 

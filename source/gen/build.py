@@ -466,6 +466,75 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .word{min-height:0}
   .badge img{height:38px}
 }
+
+/* ---------- phones: tighter rhythm so the scroll flows ---------- */
+@media (max-width:640px){
+  :root{--sp:56px}
+  .desk{padding-top:120px;padding-bottom:var(--sp)}
+  .stepline{margin-bottom:10px}
+  .q-sub{font-size:18px;margin:16px 0 28px}
+  .page-hero{padding-top:120px;padding-bottom:var(--sp)}
+  .page-hero.slim{padding-bottom:28px}
+  .ph-lede{font-size:18px;margin:16px 0 26px}
+  .crumbs ol{margin-bottom:14px}
+  .tiles{gap:10px}
+  .order-col{margin-top:8px}
+  .o-note{margin-top:14px}
+  .promises{padding:var(--sp) 0}
+  .promises .wrap{gap:0}
+  .promises .art-round{max-width:190px;margin-bottom:8px}
+  .promise{margin-top:18px;padding-top:18px}
+  .promise .p-h{margin-bottom:8px}
+  .index .wrap{gap:28px}
+  .az a{padding:10px 0}
+  .words .crew-row{margin-bottom:28px;gap:24px}
+  .crew-row .art-oval{max-width:230px;justify-self:start}
+  .wall,.reviews-wall{gap:12px}
+  .word{padding:22px}
+  .word p,.word.big p{font-size:19px}
+  .more-links{gap:10px 22px;margin-top:22px;font-size:16px}
+  .club-in{padding:36px 24px;gap:28px}
+  .club .cost{margin-top:16px}
+  .club .btn{margin-top:22px}
+  .lower{padding-top:12px}
+  .lower .wrap{gap:12px}
+  .coupon{padding:24px}
+  .faq-list{margin-top:20px}
+  .faq summary{padding:18px 36px 18px 0;font-size:18px}
+  .faq .more{margin-top:16px}
+  .road figure{height:360px}
+  .area p.sentence{font-size:28px}
+  .sec .h2{margin-bottom:24px}
+  .split{gap:24px}
+  .split-media{gap:20px}
+  .round-img{max-width:190px}
+  .signs li{padding:12px 0 12px 26px;font-size:17px}
+  .signs li::before{top:20px}
+  .steps{gap:12px}
+  .steps li{padding:20px}
+  .cards{gap:12px}
+  .card{padding:22px}
+  .cta-band{padding:32px 22px;gap:22px}
+  .post-grid{gap:28px}
+  .post-fig{margin-bottom:32px;border-radius:20px}
+  .article{font-size:17.5px}
+  .article h2{font-size:25px;margin:34px 0 12px}
+  .person{gap:28px}
+  .person-img{max-width:300px}
+  .careers{gap:28px}
+  footer.site{padding:44px 0 28px}
+  .f{gap:28px}
+  .legal{margin-top:32px}
+  .js .rv{transform:translateY(14px);transition-duration:.6s}
+  .desk:not(.started) .order-col{display:none}
+  .perks{grid-template-columns:1fr 1fr}
+  .perks li{padding:16px}
+  .perks b{font-size:20px}
+  .perks span{font-size:13.5px}
+  .f{grid-template-columns:1fr 1fr;gap:28px 20px}
+  .f>div:first-child{grid-column:1 / -1}
+  .legal nav{flex-wrap:wrap;gap:10px 18px}
+}
 '''
 
 INNER_JS = r'''<script>
@@ -476,7 +545,7 @@ INNER_JS = r'''<script>
   els.forEach(el => { const p = el.parentElement; const i = groups.get(p) || 0; groups.set(p, i + 1);
     if (!el.classList.contains("rv")) el.classList.add("rv"); el.style.setProperty("--d", Math.min(i, 8)); });
   if ("IntersectionObserver" in window && !reduce){
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target); } }), {rootMargin: innerWidth < 700 ? "0px 0px 12% 0px" : "0px 0px -8% 0px"});
     document.querySelectorAll(".rv").forEach(el => io.observe(el));
   } else document.querySelectorAll(".rv").forEach(el => el.classList.add("seen"));
 
