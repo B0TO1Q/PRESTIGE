@@ -149,7 +149,8 @@ def crumbs_html(crumbs):
     return f'<nav class="crumbs" aria-label="Breadcrumb"><ol>{"".join(items)}</ol></nav>'
 
 def terms_card(title="Every job, every time"):
-    rows = "".join(f'<li><span class="k">{E(a)}</span><span class="v">{E(b)}</span></li>' for a, b in PROMISES)
+    icons = ["cash", "shield", "award"]
+    rows = "".join(f'<li><span class="k"><img class="ico" src="{IMG}icon-{icons[i]}.webp" alt="" width="28" height="28">{E(a)}</span><span class="v">{E(b)}</span></li>' for i, (a, b) in enumerate(PROMISES))
     return f'''<aside class="order terms" aria-label="Our terms">
   <div class="o-head"><div><b>{E(title)}</b><span>{BIZ['street']}, {BIZ['city']}, CT</span></div></div>
   <ul class="o-lines">{rows}</ul>
@@ -219,6 +220,26 @@ def write(path, content):
     os.makedirs(os.path.dirname(fp), exist_ok=True)
     open(fp, "w").write(content)
     BUILT.append(path)
+
+
+IMG = "/assets/img/web/"
+GROUP_IMG = {"Emergency": "tech-van", "Hot water": "tech-portrait", "Drains": "tub", "Outside & main line": "tech-van",
+             "Pipes & leaks": "tech-portrait", "Kitchen & bath": "faucet", "Basement & well": "tech-van", "Whole home": "tub"}
+ALT = {"tech-van": "A Prestige plumber loading gear from a stocked service van",
+       "tech-portrait": "A Prestige Plumbing Werks plumber",
+       "tub": "A copper soaking tub in a sunlit bathroom",
+       "faucet": "A kitchen faucet over a granite countertop"}
+
+def round_img(name):
+    h = 539 if name == "tub" else 520
+    return f'<div class="art round-img"><img src="{IMG}{name}.webp" alt="{ALT[name]}" width="520" height="{h}" loading="lazy" decoding="async" data-par="0,-18,1"></div>'
+
+def wide_fig(kind, title, sub):
+    if kind == "van":
+        img = f'<img src="{IMG}van-woods-1400.webp" srcset="{IMG}van-woods-800.webp 800w, {IMG}van-woods-1400.webp 1400w" sizes="(max-width:1300px) 100vw, 1240px" alt="A Prestige Plumbing Werks van parked on a wooded road" width="1400" height="849" loading="lazy" decoding="async" data-par="-40,-40,1.1">'
+    else:
+        img = f'<img src="{IMG}shop-1600.webp" srcset="{IMG}shop-800.webp 800w, {IMG}shop-1600.webp 1600w" sizes="(max-width:1300px) 100vw, 1240px" alt="The Prestige Plumbing Werks shop and vans at 256 Spielman Highway, Burlington" width="1600" height="525" loading="lazy" decoding="async" data-par="0,-30,1.12">'
+    return f'<section class="road sec {kind}-fig" aria-label="{E(title)}"><div class="wrap"><figure>{img}<figcaption><b>{E(title)}</b><span>{E(sub)}</span></figcaption></figure></div></section>'
 
 # ------------------------------------------------------------ CSS + JS for inner pages
 SHARED_CSS = r'''
@@ -312,6 +333,21 @@ h1.ph{font-weight:300;font-size:clamp(42px,5.6vw,84px);line-height:.98;letter-sp
 .top .mnav nav a.btn{display:flex;color:#fff}
 .sitemap-cols a{text-decoration:none}.sitemap-cols a:hover{color:var(--crimson);text-decoration:underline}
 main>.sec:last-child{padding-bottom:var(--sp)}
+.terms .o-lines .k{display:flex;align-items:center;gap:10px}
+.terms .ico{width:26px;height:26px;flex:0 0 26px}
+.split-media{display:grid;gap:40px;align-content:start}
+.round-img{max-width:300px}
+.round-img img{width:100%;height:auto}
+.road.sec{padding-bottom:0}
+.road .wrap{padding-top:0}
+.shop-fig figure{height:min(520px,42vw)}
+.van-fig figure{height:min(600px,52vw)}
+.van-fig img{object-position:60% 60%}
+.cta-band{position:relative;overflow:hidden;isolation:isolate}
+.cta-band::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/assets/img/web/shop-1600.webp) center/cover;mix-blend-mode:luminosity;opacity:.22}
+@media (max-width:1100px){.split-media{grid-template-columns:1fr auto;align-items:end}.round-img{max-width:200px}}
+@media (max-width:640px){.split-media{grid-template-columns:1fr;gap:24px}.round-img{max-width:220px}.shop-fig figure{height:360px}.van-fig figure{height:420px}}
+
 @media (max-width:1100px){
   .page-hero .wrap,.split{grid-template-columns:1fr;gap:40px}
   .page-hero .order{max-width:520px}
@@ -342,6 +378,19 @@ INNER_JS = r'''<script>
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); io.unobserve(e.target); } }), {rootMargin:"0px 0px -8% 0px"});
     document.querySelectorAll(".rv").forEach(el => io.observe(el));
   } else document.querySelectorAll(".rv").forEach(el => el.classList.add("seen"));
+
+  const par = [...document.querySelectorAll(".page-hero ~ * [data-par], main .sec [data-par]")].map(el => {
+    const [x, y, sc] = el.dataset.par.split(",").map(Number); el.style.setProperty("--s", sc);
+    return {el, x, y, sc, box: el.closest(".art, figure") || el.parentElement};
+  });
+  let tick = false;
+  function frame(){ tick = false; const vh = innerHeight;
+    for (const q of par){ const r = q.box.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) continue;
+      const t = (r.top + r.height / 2 - vh / 2) / vh; q.el.style.transform = `translate3d(${(q.x * t).toFixed(1)}px, ${(q.y * t).toFixed(1)}px, 0) scale(${q.sc})`; } }
+  if (!reduce && par.length){ addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(frame); } }, {passive:true}); frame(); }
+  const roads = document.querySelectorAll(".road");
+  if ("IntersectionObserver" in window && !reduce){ const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); ro.unobserve(e.target); } }), {rootMargin:"0px 0px -10% 0px"}); roads.forEach(r => ro.observe(r)); }
+  else roads.forEach(r => r.classList.add("seen"));
 
   const bar = document.getElementById("bar"), hero = document.querySelector(".page-hero, .desk");
   let edge = hero ? hero.offsetTop + hero.offsetHeight : 600;
@@ -404,7 +453,7 @@ for k in SVC_ORDER:
         tp = f"{TOWNS[t]['path']}{k}/" if k in TOWN_SVC.get(t, []) else TOWNS[t]["path"]
         tl.append((f"{s['name']} in {TOWNS[t]['name']}" if k in TOWN_SVC.get(t, []) else TOWNS[t]["name"], tp))
     body = (hero(crumbs, h1, s["lede"], s["area"]) +
-            f'<section class="sec"><div class="wrap split"><h2 class="h2">What to know</h2><div class="prose">{prose}</div></div></section>' +
+            f'<section class="sec"><div class="wrap split"><div class="split-media"><h2 class="h2">What to know</h2>{round_img(GROUP_IMG[s["group"]])}</div><div class="prose">{prose}</div></div></section>' +
             f'<section class="sec"><div class="wrap split"><h2 class="h2">Signs you need {E(s["name"].lower())}</h2><ul class="signs">{signs}</ul></div></section>' +
             f'<section class="sec"><div class="wrap"><h2 class="h2">How we handle it</h2><ol class="steps">{steps}</ol></div></section>' +
             sub_html + faq_html(s["faqs"]) + town_links("Where we offer it", tl) + cards(s["related"]) + cta_band(s["area"]))
@@ -443,6 +492,7 @@ for t in TOWN_ORDER:
     faqs = town_faqs(t)
     body = (hero(crumbs, h1, T["intro"]) +
             f'<section class="sec"><div class="wrap split"><h2 class="h2">Plumbing in {E(name)}</h2><div class="prose">{local}</div></div></section>' +
+            wide_fig("van", f"Out of Burlington, at your door in {name}." if t != "burlington" else "Right here in Burlington.", "Fully stocked vans, so most repairs finish on the first visit.") +
             town_links(f"Services in {name}", pairs) +
             faq_html(faqs) + town_links("Nearby towns we serve", near) + cta_band())
     place = {"@type": "Place", "name": f"{name}, CT"}
@@ -462,7 +512,7 @@ for t in TOWN_ORDER:
         sn = {"@type": "Service", "@id": U + p2 + "#service", "name": f"{s['name']} in {name}, CT", "serviceType": s["name"], "url": U + p2,
               "provider": {"@id": U + "/#business"}, "areaServed": {"@type": "City", "name": f"{name}, CT"}}
         b2 = (hero(cr2, h1b, lede, s["area"]) +
-              f'<section class="sec"><div class="wrap split"><h2 class="h2">{E(s["name"])} for {E(name)} homes</h2><div class="prose">{prose}</div></div></section>' +
+              f'<section class="sec"><div class="wrap split"><div class="split-media"><h2 class="h2">{E(s["name"])} for {E(name)} homes</h2>{round_img(GROUP_IMG[s["group"]])}</div><div class="prose">{prose}</div></div></section>' +
               f'<section class="sec"><div class="wrap split"><h2 class="h2">Signs to watch for</h2><ul class="signs">{signs}</ul></div></section>' +
               f'<section class="sec"><div class="wrap"><h2 class="h2">How we handle it</h2><ol class="steps">{steps}</ol></div></section>' +
               faq_html(fq) + town_links("More in " + name, others) + cta_band(s["area"]))
@@ -474,7 +524,7 @@ crumbs = [("Home", "/"), ("Areas We Serve", path)]
 desc = "Prestige Plumbing Werks serves Burlington, Bristol, Farmington, Avon, Canton, Harwinton and West Hartford, CT from our shop in Burlington."
 grps = "".join(f'<div class="grp"><h2><a href="{TOWNS[t]["path"]}">{TOWNS[t]["name"]}</a></h2><p class="grp-p">{E(TOWNS[t]["intro"])}</p></div>' for t in TOWN_ORDER)
 body = hero(crumbs, "Areas We Serve", "From our shop on Spielman Highway in Burlington, we cover seven towns across the Farmington Valley and beyond.") + \
-       f'<section class="sec"><div class="wrap"><div class="groups">{grps}</div></div></section>' + cta_band()
+       wide_fig("van", "Seven towns, one shop.", "Every town we serve is a short drive from 256 Spielman Highway.") + f'<section class="sec"><div class="wrap"><div class="groups">{grps}</div></div></section>' + cta_band()
 write(path, page(path, "Plumbing Service Areas in Central CT", desc, graph(path, "Areas We Serve", desc, crumbs, [], "CollectionPage"), body, path))
 
 # ------------------------------------------------------------ about
@@ -487,7 +537,8 @@ values = [("The PPW Promise", "Trained plumbers, honest answers and a commitment
           ("Quality you can trust", "Dependable materials and experienced technicians on every job.")]
 v = "".join(f"<li><b>{E(a)}</b><span>{E(b)}</span></li>" for a, b in values)
 body = hero(crumbs, "About Prestige Plumbing Werks", "A Burlington plumbing company built on straight answers, flat prices and clean work since 2022.") + \
-       '<section class="sec"><div class="wrap split"><h2 class="h2">Who we are</h2><div class="prose"><p>Prestige Plumbing Werks started in 2022 with a simple idea: plumbing should come with a clear price, a real guarantee and people who treat your home with respect.</p><p>We work out of our shop at 256 Spielman Highway in Burlington and serve Bristol, Farmington, Avon, Canton, Harwinton and West Hartford. Our vans are fully stocked, so most repairs finish on the first visit.</p></div></div></section>' + \
+       wide_fig("shop", "256 Spielman Highway.", "Our shop and our vans, in Burlington since 2022.") + \
+       f'<section class="sec"><div class="wrap split"><div class="split-media"><h2 class="h2">Who we are</h2>{round_img("tech-portrait")}</div><div class="prose"><p>Prestige Plumbing Werks started in 2022 with a simple idea: plumbing should come with a clear price, a real guarantee and people who treat your home with respect.</p><p>We work out of our shop at 256 Spielman Highway in Burlington and serve Bristol, Farmington, Avon, Canton, Harwinton and West Hartford. Our vans are fully stocked, so most repairs finish on the first visit.</p></div></div></section>' + \
        f'<section class="sec"><div class="wrap"><h2 class="h2">What we stand for</h2><ol class="steps values">{v}</ol></div></section>' + \
        town_links("Get to know us", [("Meet the team", "/staff-profiles/"), ("Careers", "/about/careers/"), ("Reviews", "/reviews/"), ("Golden Throne Club", "/golden-throne-club/")]) + cta_band()
 write(path, page(path, "About Prestige Plumbing Werks", desc, graph(path, "About Prestige Plumbing Werks", desc, crumbs, [], "AboutPage"), body, path))
@@ -526,7 +577,7 @@ body = hero(crumbs, "Contact Prestige Plumbing Werks", "Call, text or book onlin
 <div><h2>Call or text</h2><a href="tel:{BIZ['tel']}">{BIZ['phone']}</a></div>
 <div><h2>Shop</h2><p>{BIZ['street']}<br>{BIZ['city']}, {BIZ['state']} {BIZ['zip']}</p><a class="more" href="{BIZ['maps']}" target="_blank" rel="noopener" style="font-size:16px;font-weight:600">Get directions</a></div>
 <div><h2>Book online</h2><p>Four taps, no account needed.</p><a class="more" href="/#book" style="font-size:16px;font-weight:600">Start booking</a></div>
-</div></div></section>''' + town_links("Areas we serve", [(TOWNS[t]["name"], TOWNS[t]["path"]) for t in TOWN_ORDER]) + cta_band()
+</div></div></section>''' + wide_fig("shop", "Find us on Spielman Highway.", "256 Spielman Hwy, Burlington, CT 06013") + town_links("Areas we serve", [(TOWNS[t]["name"], TOWNS[t]["path"]) for t in TOWN_ORDER]) + cta_band()
 write(path, page(path, "Contact Us | Burlington, CT Plumber", desc, graph(path, "Contact Prestige Plumbing Werks", desc, crumbs, [], "ContactPage"), body, path))
 
 # ------------------------------------------------------------ golden throne club
