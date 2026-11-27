@@ -244,13 +244,13 @@ ALT = {"tech-van": "A Prestige plumber loading gear from a stocked service van",
 
 def round_img(name):
     h = 539 if name == "tub" else 520
-    return f'<div class="art round-img"><img src="{IMG}{name}.webp" alt="{ALT[name]}" width="520" height="{h}" loading="lazy" decoding="async" data-par="0,-18,1"></div>'
+    return f'<div class="art round-img"><img src="{IMG}{name}.webp" alt="{ALT[name]}" width="520" height="{h}" loading="lazy" decoding="async" data-par="0,-5,1"></div>'
 
 def wide_fig(kind, title, sub):
     if kind == "van":
-        img = f'<img src="{IMG}van-woods-1400.webp" srcset="{IMG}van-woods-800.webp 800w, {IMG}van-woods-1400.webp 1400w" sizes="(max-width:1300px) 100vw, 1240px" alt="A Prestige Plumbing Werks van parked on a wooded road" width="1400" height="849" loading="lazy" decoding="async" data-par="-40,-40,1.1">'
+        img = f'<img src="{IMG}van-woods-1400.webp" srcset="{IMG}van-woods-800.webp 800w, {IMG}van-woods-1400.webp 1400w" sizes="(max-width:1300px) 100vw, 1240px" alt="A Prestige Plumbing Werks van parked on a wooded road" width="1400" height="849" loading="lazy" decoding="async" data-par="-3,-3,1.1">'
     else:
-        img = f'<img src="{IMG}shop-1600.webp" srcset="{IMG}shop-800.webp 800w, {IMG}shop-1600.webp 1600w" sizes="(max-width:1300px) 100vw, 1240px" alt="The Prestige Plumbing Werks shop and vans at 256 Spielman Highway, Burlington" width="1600" height="525" loading="lazy" decoding="async" data-par="0,-30,1.12">'
+        img = f'<img src="{IMG}shop-1600.webp" srcset="{IMG}shop-800.webp 800w, {IMG}shop-1600.webp 1600w" sizes="(max-width:1300px) 100vw, 1240px" alt="The Prestige Plumbing Werks shop and vans at 256 Spielman Highway, Burlington" width="1600" height="525" loading="lazy" decoding="async" data-par="0,-4,1.12">'
     return f'<section class="road sec {kind}-fig" aria-label="{E(title)}"><div class="wrap"><figure>{img}<figcaption><b>{E(title)}</b><span>{E(sub)}</span></figcaption></figure></div></section>'
 
 # ------------------------------------------------------------ CSS + JS for inner pages
@@ -534,7 +534,7 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .f{grid-template-columns:1fr 1fr;gap:28px 20px}
   .f>div:first-child{grid-column:1 / -1}
   .legal nav{flex-wrap:wrap;gap:10px 18px}
-} .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
+} /* parallax */ [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden} @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}} @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){[data-par]{animation:ppwPar linear both;animation-timeline:view();animation-range:cover 0% cover 100%}}} .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33} .road img{width:100%;height:100%;object-fit:cover}  .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
 /* ---------- standalone images sit centered on phones and tablets ---------- */
 @media (max-width:1100px){
   .person-img,.careers .round-img{justify-self:center;margin-inline:auto}
@@ -564,15 +564,36 @@ INNER_JS = r'''<script>
     document.querySelectorAll(".rv").forEach(el => io.observe(el));
   } else document.querySelectorAll(".rv").forEach(el => el.classList.add("seen"));
 
-  const par = [...document.querySelectorAll(".page-hero ~ * [data-par], main .sec [data-par]")].map(el => {
-    const [x, y, sc] = el.dataset.par.split(",").map(Number); el.style.setProperty("--s", sc);
-    return {el, x, y, sc, box: el.closest(".art, figure") || el.parentElement};
-  });
-  let tick = false;
-  function frame(){ tick = false; const vh = innerHeight;
-    for (const q of par){ const r = q.box.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) continue;
-      const t = (r.top + r.height / 2 - vh / 2) / vh; q.el.style.transform = `translate3d(${(q.x * t).toFixed(1)}px, ${(q.y * t).toFixed(1)}px, 0) scale(${q.sc})`; } }
-  if (!reduce && par.length){ addEventListener("scroll", () => { if (!tick){ tick = true; requestAnimationFrame(frame); } }, {passive:true}); frame(); }
+
+  /* --- parallax: native scroll-linked animation where the browser supports it (runs on the
+     compositor, perfectly smooth); otherwise an eased rAF loop. Offsets are % of the image,
+     always smaller than the image's overscan, so the photo's edge never shows. --- */
+  const parEls = [...document.querySelectorAll("main [data-par]")];
+  const nativeTL = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+  parEls.forEach(el => { const [x, y, s] = el.dataset.par.split(",").map(Number);
+    el.style.setProperty("--px", x); el.style.setProperty("--py", y); el.style.setProperty("--s", s); });
+  if (!reduce && parEls.length && !nativeTL){
+    const items = parEls.map(el => { const [x, y, s] = el.dataset.par.split(",").map(Number);
+      return {el, x, y, s, box: el.closest(".art, figure") || el.parentElement, cur: null}; });
+    let queued = false;
+    const kick = () => { if (!queued){ queued = true; requestAnimationFrame(loop); } };
+    function loop(){
+      queued = false; const vh = innerHeight; let moving = false;
+      for (const p of items){
+        const r = p.box.getBoundingClientRect();
+        if (r.bottom < -50 || r.top > vh + 50) continue;
+        let t = (r.top + r.height / 2 - vh / 2) / ((vh + r.height) / 2);   // +1 entering .. -1 leaving
+        t = Math.max(-1, Math.min(1, t));
+        if (p.cur === null) p.cur = t;
+        p.cur += (t - p.cur) * 0.16;
+        if (Math.abs(t - p.cur) > 0.0005) moving = true;
+        p.el.style.transform = `translate3d(${(p.x * p.cur).toFixed(3)}%, ${(p.y * p.cur).toFixed(3)}%, 0) scale(${p.s})`;
+      }
+      if (moving) kick();
+    }
+    addEventListener("scroll", kick, {passive: true}); addEventListener("resize", kick); kick();
+  }
+
   const roads = document.querySelectorAll(".road");
   if ("IntersectionObserver" in window && !reduce){ const ro = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("seen"); ro.unobserve(e.target); } }), {rootMargin:"0px 0px -10% 0px"}); roads.forEach(r => ro.observe(r)); }
   else roads.forEach(r => r.classList.add("seen"));
