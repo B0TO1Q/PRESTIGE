@@ -33,6 +33,16 @@ jobs:
           get content-s1-img-1.2603161238083.png tub-round.png
           get values-v1-img-1.2603161236276.png crew-oval.png
           get cropped-values-v1-img-2.2603161239340-270x270.png favicon.png
+          get mainstage-s9-bg.2606011135445.jpg hero-van.jpg
+          get values-v1-img-2.2603161239340.png van-badge.png
+          get content-v2-img-1.2603161236273.png content-1.png
+          get content-v2-img-2.2603161236273.png content-2.png
+          get cta-v4-bg.2606011155051.jpg cta-bg.jpg
+          get ppw-icon-red-shield-check.png icon-shield.png
+          get ppw-icon-red-home-check.png icon-home.png
+          get ppw-icon-red-truck-delivery.png icon-truck.png
+          get ppw-icon-red-cash.png icon-cash.png
+          get ppw-icon-red-award.png icon-award.png
           ls -la assets/img
 
       - name: Save the photos to the repo
