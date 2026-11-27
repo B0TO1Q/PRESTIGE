@@ -1,4 +1,4 @@
-# Prestige Plumbing Werks: multi-page site launch checklist
+# Prestige Plumbing Werks: launch checklist (108 pages)
 
 ## What's built (46 pages)
 - Homepage with four-tap booking. Inner pages link to it with the room already picked, e.g. /?area=heater#book.
@@ -19,16 +19,20 @@
 - Lighthouse, mobile and desktop, on the home, service, town, town + service, FAQ, contact, club and hub pages:
   SEO 100, Accessibility 100, Performance 98–100, Best Practices 96 (the 4 points are sandbox-only network errors). Layout shift 0 everywhere.
 
-## Migrate before launch (these URLs exist on the live site and are linked here)
-- /about/careers/
-- /staff-profiles/ and the 9 profile pages
-- /blog/: about 30 posts plus the monthly archives. Keep the same URLs, or 301 each one.
-- /privacy-policy/ and /terms-conditions/: copy the current legal text over.
-Until they're migrated, these links will 404 on the new host.
+## Migrated from the live site (done)
+- 25 blog posts at their original URLs, with their photos. Phone numbers in the posts were updated to 959-590-8065.
+- Blog index, plus the year and month archives and the category pages at their original URLs. The archives are noindex so they don't compete with the posts.
+- Team page and 9 profiles with photos and bios, the careers page, Privacy, Terms and SMS Terms.
+- New: site search (/site-search/, noindex).
+
+## Legal text needs approval
+The live Terms and SMS Terms pages contain Scorpion's placeholder "Client-approved legal text goes here."
+The placeholder line was removed in migration, but the remaining text was never marked as approved.
+Have Prestige (or their attorney) approve Privacy, Terms and SMS Terms before launch.
 
 ## Need from Prestige
-1. Logo files (the Illustrator file), plus a favicon.
-2. The photo files. They currently load from Scorpion's WordPress.
+1. Logo: the dark and light logos are migrated now. The Illustrator file is still wanted for a crisp SVG version.
+2. Photos: all copied into assets/img by the repo workflow. Send any newer photos, like finished jobs.
 3. CT plumbing license number.
 4. Business hours, to add to the schema and footer.
 5. Confirm 959-590-8065 can receive texts.

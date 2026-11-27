@@ -1,6 +1,6 @@
 # Prestige Plumbing Werks: website rebuild
 
-A 46-page replacement for prestigeplumbingwerks.com: four-tap booking on the homepage, service and town pages at the same URLs as the current site, and full SEO markup.
+A 108-page replacement for prestigeplumbingwerks.com: four-tap booking on the homepage, service and town pages at the same URLs as the current site, and full SEO markup.
 
 **Preview:** https://b0to1q.github.io/PRESTIGE/
 This preview is set to `noindex` so Google won't list it alongside the real site.
@@ -10,6 +10,8 @@ This preview is set to `noindex` so Google won't list it alongside the real site
 - `source/src/index.html`: homepage source (booking flow, motion)
 - `source/gen/content.py`: all service, town, FAQ and review content
 - `source/gen/build.py`: builds every page
+- `source/gen/migrated_pages.py`: blog, team, careers and legal pages, from `source/migrate/migrated.json`
+- `source/migrate/`: `mirror.py` downloads the live site (run by the Mirror workflow), `migrate.py` turns it into clean data
 - `source/LAUNCH-CHECKLIST.md`: what's needed before going live
 - `.github/workflows/pages.yml`: downloads Prestige's photos into `assets/img` and publishes the site
 

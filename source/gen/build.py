@@ -11,7 +11,7 @@ STAGING = os.environ.get("PPW_STAGING") == "1"          # preview build: noindex
 BASE = os.environ.get("PPW_BASE", "/")                 # where the site is served from (used by 404 only)
 HOT = "https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/"
 LOCAL_IMG = {  # Prestige's own images: served from /assets/img, live site as fallback
-    HOT + "light-logo-v1.png.2603160651116.webp": "assets/img/logo.webp",
+    HOT + "light-logo-v1.png.2603160651116.webp": ("assets/img/web/logo-dark.webp", HOT + "dark-logo-v1.png.2603160651109.webp"),
     HOT + "content-s1-img-1.2603161238083.png": "assets/img/tub-round.png",
     HOT + "values-v1-img-1.2603161236276.png": "assets/img/crew-oval.png",
     HOT + "cropped-values-v1-img-2.2603161239340-270x270.png": "assets/img/favicon.png",
@@ -25,9 +25,17 @@ SPRITE = re.search(r'<svg width="0" height="0".*?</svg>', home, re.S).group(0)
 
 # ------------------------------------------------------------ shared pieces
 def title_fit(t):
+    t = re.sub(r"\s*\|\s*Prestige Plumbing Werks$", "", t).strip()
     for suffix in (" | Prestige Plumbing Werks", " | Prestige Plumbing", ""):
         if len(t + suffix) <= 60: return t + suffix
-    return t
+    # too long: cut at a natural break (| : ? ( –), then at a word boundary
+    for sep in (" | ", ": ", "? ", " (", " – ", " - "):
+        if sep in t:
+            head = t.split(sep)[0] + ("?" if sep == "? " else "")
+            if 20 <= len(head) <= 60:
+                return head + (" | Prestige Plumbing" if len(head) <= 40 else "")
+    cut = t[:58].rsplit(" ", 1)[0].rstrip(",:;&-–")
+    return cut
 
 def business_node():
     return {"@type": "Plumber", "@id": U + "/#business", "name": BIZ["name"], "url": U + "/",
@@ -56,7 +64,7 @@ def graph(path, name, desc, crumbs, extra=(), page_type="WebPage"):
 def faq_node(faqs):
     return {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
 
-def head(path, title, desc, ld, extra_css=""):
+def head(path, title, desc, ld, extra_css="", robots="index, follow, max-image-preview:large"):
     assert len(desc) <= 160, (path, len(desc), desc)
     t = title_fit(title)
     return f'''<!DOCTYPE html>
@@ -67,7 +75,7 @@ def head(path, title, desc, ld, extra_css=""):
 <title>{E(t)}</title>
 <meta name="description" content="{E(desc)}">
 <link rel="canonical" href="{U}{path}">
-<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#F5F0EB">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Prestige Plumbing Werks">
@@ -130,13 +138,13 @@ def footer():
       <div><h2 class="f-h">Services</h2><ul>{svc}</ul></div>
       <div><h2 class="f-h">Towns</h2><ul>{twn}</ul></div>
       <div><h2 class="f-h">Company</h2><ul>
-        <li><a href="/about/">About</a></li><li><a href="/golden-throne-club/">Golden Throne Club</a></li><li><a href="/offers/">Offers</a></li>
+        <li><a href="/about/">About</a></li><li><a href="/staff-profiles/">Our Team</a></li><li><a href="/golden-throne-club/">Golden Throne Club</a></li><li><a href="/offers/">Offers</a></li>
         <li><a href="/reviews/">Reviews</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/about/careers/">Careers</a></li>
         <li><a href="/blog/">Blog</a></li><li><a href="/contact-us/">Contact</a></li></ul></div>
     </div>
     <div class="legal">
       <span>© 2026 Prestige Plumbing Werks. All rights reserved.</span>
-      <nav aria-label="Legal"><a href="/privacy-policy/">Privacy</a><a href="/terms-conditions/">Terms</a><a href="/site-map/">Site map</a></nav>
+      <nav aria-label="Legal"><a href="/privacy-policy/">Privacy</a><a href="/terms-conditions/">Terms</a><a href="/privacy-policy/sms-terms/">SMS Terms</a><a href="/site-search/">Search</a><a href="/site-map/">Site map</a></nav>
     </div>
   </div>
 </footer>
@@ -195,20 +203,24 @@ def town_links(title, pairs):
     l = "".join(f'<a href="{p}">{E(n)}</a>' for n, p in pairs)
     return f'<section class="sec"><div class="wrap split"><h2 class="h2">{E(title)}</h2><div class="pills">{l}</div></div></section>'
 
-def page(path, title, desc, ld, body, cur="", book="/#book"):
-    return head(path, title, desc, ld) + header(cur) + bar(book) + f'<main id="main">{body}</main>\n' + footer() + SPRITE + INNER_JS + "\n</body>\n</html>\n"
+NOINDEX = set()
+def page(path, title, desc, ld, body, cur="", book="/#book", robots=None):
+    if robots: NOINDEX.add(path)
+    return head(path, title, desc, ld, robots=robots or "index, follow, max-image-preview:large") + header(cur) + bar(book) + f'<main id="main">{body}</main>\n' + footer() + SPRITE + INNER_JS + "\n</body>\n</html>\n"
 
 def finalize(path, h):
     """Local images with live-site fallback, relative links (works on any host or subfolder), staging noindex."""
     for hot, loc in LOCAL_IMG.items():
+        loc, fb = loc if isinstance(loc, tuple) else (loc, hot)
         h = re.sub(r'<img([^>]*?) src="' + re.escape(hot) + '"',
-                   lambda m: f'<img{m.group(1)} src="/{loc}" data-fb="{hot}" onerror="ppwImg(this)"', h)
+                   lambda m: f'<img{m.group(1)} src="/{loc}" data-fb="{fb}" onerror="ppwImg(this)"', h)
         h = h.replace(f'href="{hot}"', f'href="/{loc}"')
     if 'ppwImg(' in h:
         h = h.replace("</head>", '<script>function ppwImg(i){if(i.dataset.fb){i.src=i.dataset.fb;i.removeAttribute("data-fb")}else{var a=i.closest(".art,.badge");(a||i).style.visibility="hidden"}}</script>\n</head>', 1)
     depth = 0 if path.endswith(".html") else len([x for x in path.split("/") if x])
     prefix = "../" * depth or "./"
     h = re.sub(r'((?:href|src|action)=")/(?!/)', lambda m: m.group(1) + prefix, h)
+    h = h.replace("url(/assets/", "url(" + prefix + "assets/")
     h = re.sub(r'(srcset=")([^"]+)"', lambda m: m.group(1) + ", ".join(prefix + x.strip().lstrip("/") if x.strip().startswith("/") else x.strip() for x in m.group(2).split(",")) + '"', h)
     if STAGING:
         h = re.sub(r'<meta name="robots" content="[^"]*">', '<meta name="robots" content="noindex, nofollow">', h)
@@ -365,7 +377,96 @@ main>.sec:last-child{padding-bottom:var(--sp)}
   .terms .o-lines li{grid-template-columns:1fr;gap:2px}
 }
 '''
-SHARED_CSS = SHARED_CSS + INNER_CSS
+SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
+/* ---------- logo: real dark logo, no pill ---------- */
+.badge{background:none;padding:0;border-radius:0}
+.badge img{height:46px;width:auto}
+.badge.sm{padding:0}.badge.sm img{height:34px}
+/* ---------- FAQ: heading beside the list, no dead space ---------- */
+.faq .wrap{display:grid;grid-template-columns:minmax(260px,1fr) 1.7fr;column-gap:72px;align-items:start}
+.faq .h2{grid-column:1;grid-row:1;margin:0}
+.faq .faq-list{grid-column:2;grid-row:1 / span 2;margin-top:0;max-width:none;border-top:1px solid var(--rule)}
+.faq .more{grid-column:1;grid-row:2;align-self:start;margin-top:24px}
+/* ---------- reviews: even grid, equal heights ---------- */
+.wall,.reviews-wall{columns:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.word{margin:0;display:flex;flex-direction:column;justify-content:space-between;min-height:200px;break-inside:auto}
+.word p,.word.big p{font-size:21px;line-height:1.3}
+.more-links{margin-top:36px}
+.words .crew-row{margin-bottom:56px}
+/* ---------- slim hero (blog, team, legal) ---------- */
+.page-hero.slim{padding-bottom:calc(var(--sp) * .55)}
+.page-hero.slim .wrap{grid-template-columns:1fr;max-width:var(--wrap)}
+.page-hero.slim h1.ph{max-width:22ch}
+.post-meta{margin-top:18px;color:var(--stone);font-size:16px}
+/* ---------- blog ---------- */
+.post-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.post-card{display:flex;flex-direction:column;gap:10px;text-decoration:none}
+.pc-img{border-radius:var(--r-md);overflow:hidden;aspect-ratio:16/10;background:var(--sky);margin-bottom:8px}
+.pc-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.post-card:hover .pc-img img{transform:scale(1.04)}
+.post-card time{font-size:14px;color:var(--stone)}
+.post-card b{font-size:21px;font-weight:500;line-height:1.2;letter-spacing:-.01em;text-wrap:balance}
+.post-card span{font-size:15.5px;color:var(--stone);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-card:hover b{color:var(--crimson)}
+.post-body{padding-top:0}
+.post-fig{border-radius:var(--r-lg);overflow:hidden;max-width:1000px;margin:0 auto 64px;aspect-ratio:16/8.4;background:var(--sky)}
+.post-fig img{width:100%;height:100%;object-fit:cover}
+.article{max-width:720px;margin:0 auto;font-size:19px;line-height:1.7;color:#33312e}
+.article p{margin-bottom:20px;text-wrap:pretty}
+.article h2{font-size:30px;font-weight:400;letter-spacing:-.02em;line-height:1.15;color:var(--ink);margin:48px 0 16px}
+.article h3{font-size:22px;font-weight:500;margin:32px 0 12px;color:var(--ink)}
+.article ul,.article ol{margin:0 0 20px 24px}
+.article li{margin-bottom:8px}
+.article a{color:var(--crimson)}
+.article strong{color:var(--ink);font-weight:600}
+.article.legal{font-size:17px}
+.article.legal h2{font-size:24px;margin-top:40px}
+/* ---------- team ---------- */
+.team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 28px}
+.team-card{text-decoration:none;display:flex;flex-direction:column;gap:4px}
+.tc-img{border-radius:var(--r-md);overflow:hidden;aspect-ratio:1;background:var(--sky);margin-bottom:14px}
+.tc-img img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.team-card:hover .tc-img img{transform:scale(1.04)}
+.team-card b{font-size:22px;font-weight:500;letter-spacing:-.01em}
+.team-card span{color:var(--stone);font-size:16px}
+.person{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:72px;align-items:start}
+.person-img{border-radius:var(--r-lg);overflow:hidden;aspect-ratio:1;background:var(--sky)}
+.person-img img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.person .tagline{font-size:clamp(28px,2.6vw,38px);margin-bottom:24px}
+/* ---------- careers ---------- */
+.careers{display:grid;grid-template-columns:1.6fr 1fr;gap:72px;align-items:center}
+.career-blocks{display:grid;gap:48px}
+.career-block .h2{margin-bottom:14px}
+.career-block p{font-size:19px;color:#3b3936;max-width:56ch}
+.careers .round-img{justify-self:end;max-width:340px}
+/* ---------- search ---------- */
+.search{margin-top:28px;max-width:640px}
+.search .in{font-size:20px;padding:18px 22px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.results{list-style:none;display:grid;gap:4px;max-width:820px}
+.results a{display:block;padding:18px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.results b{display:block;font-size:20px;font-weight:500}
+.results span{color:var(--stone);font-size:15.5px}
+.results a:hover b{color:var(--crimson)}
+.results .none{color:var(--stone);padding:18px 0}
+@media (max-width:1100px){
+  .faq .wrap{grid-template-columns:1fr}
+  .faq .h2,.faq .faq-list,.faq .more{grid-column:1;grid-row:auto}
+  .faq .faq-list{margin-top:32px}
+  .wall,.reviews-wall{grid-template-columns:repeat(2,1fr)}
+  .post-grid,.team-grid{grid-template-columns:repeat(2,1fr)}
+  .person,.careers{grid-template-columns:1fr;gap:40px}
+  .person-img{max-width:420px}
+  .careers .round-img{justify-self:start;max-width:240px}
+}
+@media (max-width:640px){
+  .wall,.reviews-wall,.post-grid{grid-template-columns:1fr}
+  .team-grid{grid-template-columns:1fr 1fr;gap:24px 16px}
+  .team-card b{font-size:18px}
+  .word{min-height:0}
+  .badge img{height:38px}
+}
+'''
 
 INNER_JS = r'''<script>
 (function(){
@@ -468,9 +569,9 @@ for g in GROUPS:
     items = "".join(f'<li><a href="{svc_path(k)}">{E(SERVICES[k]["name"])}</a><small>{E(SERVICES[k]["lede"].split(". ")[0].rstrip("."))}.</small></li>' for k in SVC_ORDER if SERVICES[k]["group"] == g)
     grps += f'<div class="grp"><h2>{E(g)}</h2><ul>{items}</ul></div>'
 itemlist = {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": U + svc_path(k), "name": SERVICES[k]["name"]} for i, k in enumerate(SVC_ORDER)]}
-body = hero(crumbs, "Plumbing Services in Burlington, CT", "Everything we do, sorted by where it is in your house. Every job gets a flat price you approve first.") + \
+body = hero(crumbs, "Our Plumbing Services", "Everything we do, sorted by where it is in your house. Every job gets a flat price you approve first.") + \
        f'<section class="sec"><div class="wrap"><div class="groups">{grps}</div></div></section>' + cta_band()
-write(path, page(path, "Plumbing Services in Burlington, CT", desc, graph(path, "Plumbing Services", desc, crumbs, [itemlist], "CollectionPage"), body, path))
+write(path, page(path, "All Plumbing Services We Offer", desc, graph(path, "Plumbing Services", desc, crumbs, [itemlist], "CollectionPage"), body, path))
 
 # ------------------------------------------------------------ town pages
 def town_faqs(t):
@@ -596,6 +697,8 @@ body = hero(crumbs, "The Golden Throne Club", "Our plumbing membership: a yearly
 </div></div></section>''' + faq_html(club_faq) + cta_band("water")
 write(path, page(path, "Golden Throne Club Plumbing Membership", desc, graph(path, "Golden Throne Club", desc, crumbs, [club_ld, faq_node(club_faq)]), body, path, "/?area=water#book"))
 
+exec(open(os.path.join(ROOT, "migrated_pages.py")).read())
+
 # ------------------------------------------------------------ html site map (built after everything else is known)
 LEGACY = ["/about/careers/", "/staff-profiles/", "/blog/", "/privacy-policy/", "/terms-conditions/"]
 
@@ -609,6 +712,7 @@ def sitemap_page():
            f'<section class="sec"><div class="wrap"><div class="sitemap-cols"><section><h2>Plumbing services</h2><ul>{svc}</ul></section><section><h2>Areas we serve</h2><ul>{twn}</ul></section><section><h2>Company</h2><ul>{co}</ul></section></div></div></section>'
     write(path, page(path, "Site Map", desc, graph(path, "Site Map", desc, crumbs), body, path))
 sitemap_page()
+exec(open(os.path.join(ROOT, "search_page.py")).read())
 
 # ------------------------------------------------------------ 404
 body404 = '<section class="page-hero"><div class="wrap"><div><h1 class="ph">That page isn\'t here.</h1><p class="ph-lede">It may have moved. Try one of these, or book a plumber in four taps.</p><div class="ph-ctas"><a class="btn btn-dark" href="/#book">Book a plumber</a><a class="btn btn-line" href="/plumbing-services/">All services</a></div></div></div></section>'
@@ -652,6 +756,7 @@ os.makedirs(os.path.join(OUT, "assets", "img"), exist_ok=True)
 open(os.path.join(OUT, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n" if STAGING else f"User-agent: *\nAllow: /\nDisallow: /site-search/\n\nSitemap: {U}/sitemap.xml\n")
 urls = []
 for p in BUILT:
+    if p in NOINDEX: continue
     pr = "1.0" if p == "/" else "0.9" if p.startswith("/plumbing-services/") or p in [TOWNS[t]["path"] for t in TOWN_ORDER] else "0.7"
     urls.append(f"  <url><loc>{U}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>")
 open(os.path.join(OUT, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n")
