@@ -1,0 +1,55 @@
+name: Publish site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Prestige's own photos and logo: download a copy so the site doesn't depend on the old WordPress server
+      - name: Fetch Prestige photos
+        run: |
+          mkdir -p assets/img
+          base=https://prestigeplumbingwerks.com/wp-content/uploads/2026/11
+          get() { [ -s "assets/img/$2" ] || curl -fsSL --retry 3 -o "assets/img/$2" "$base/$1" || echo "::warning::Could not download $1"; }
+          get light-logo-v1.png.2603160651116.webp logo.webp
+          get content-s1-img-1.2603161238083.png tub-round.png
+          get values-v1-img-1.2603161236276.png crew-oval.png
+          get cropped-values-v1-img-2.2603161239340-270x270.png favicon.png
+          ls -la assets/img
+
+      - name: Save the photos to the repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/img
+          git diff --staged --quiet || (git commit -m "Add Prestige photos from the live site" && git push)
+
+      - name: Stage the site
+        run: |
+          mkdir _site
+          rsync -a --exclude '.git' --exclude '.github' --exclude 'source' --exclude '_site' ./ _site/
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
