@@ -535,6 +535,21 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .f>div:first-child{grid-column:1 / -1}
   .legal nav{flex-wrap:wrap;gap:10px 18px}
 }
+/* ---------- standalone images sit centered on phones and tablets ---------- */
+@media (max-width:1100px){
+  .person-img,.careers .round-img{justify-self:center;margin-inline:auto}
+  .promises .art-round,.crew-row .art-oval{justify-self:center;margin-inline:auto}
+  .crew-row .art-oval{max-width:340px}
+}
+@media (max-width:640px){
+  .crew-row .art-oval{justify-self:center;margin-inline:auto;max-width:260px}
+  .split-media{justify-items:stretch}
+  .split-media .round-img{justify-self:center;margin-inline:auto;max-width:220px}
+  .careers .round-img{max-width:220px}
+  .person-img{max-width:320px;width:100%}
+  .more-links{display:grid;justify-content:start;gap:14px;margin-top:24px}
+  .wrap{padding:0 20px}
+}
 '''
 
 INNER_JS = r'''<script>
