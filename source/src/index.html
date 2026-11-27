@@ -576,9 +576,13 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 /* parallax */
 [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden}
 @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}}
-@supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){[data-par]{animation:ppwPar linear both;animation-timeline:view();animation-range:cover 0% cover 100%}}}
 .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33}
 .road img{width:100%;height:100%;object-fit:cover}
+
+/* ambient motion: very soft, slow, compositor-only (individual scale/translate props compose with the parallax transform) */
+@keyframes ppwFloat{from{translate:0 0;scale:1}to{translate:0 -7px;scale:1.018}}
+@keyframes ppwDrift{from{scale:1}to{scale:1.06}}
+@media (prefers-reduced-motion:no-preference){.art{animation:ppwFloat 6.5s ease-in-out infinite alternate}.art-oval,.split-media .art{animation-delay:-2.2s}.road img,.pc-img img,.tc-img img,.person-img img,.post-fig img{animation:ppwDrift 14s ease-in-out infinite alternate}.post-card:nth-child(3n+2) .pc-img img,.team-card:nth-child(3n+2) .tc-img img{animation-delay:-4.5s}.post-card:nth-child(3n) .pc-img img,.team-card:nth-child(3n) .tc-img img{animation-delay:-9s}}
 </style>
 </head>
 <body>
@@ -727,7 +731,7 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 <!-- ================= PROMISES ================= -->
 <section class="promises">
   <div class="wrap">
-    <div class="art art-round"><img src="https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/content-s1-img-1.2603161238083.png" data-par="0,-6,1" alt="A Prestige Plumbing Werks technician at work" width="1000" height="1000" loading="lazy" decoding="async"></div>
+    <div class="art art-round"><img src="https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/content-s1-img-1.2603161238083.png" data-par="0,-9,1" alt="A Prestige Plumbing Werks technician at work" width="1000" height="1000" loading="lazy" decoding="async"></div>
     <div class="promise"><h2 class="p-h">One price. <br>Before we start.</h2><p>A flat-rate price you approve before any work begins. No add-ons appear later.</p></div>
     <div class="promise"><h2 class="p-h">No fix, <br>no pay.</h2><p>If the diagnostic visit doesn't solve the problem, there's no charge for it.</p></div>
     <div class="promise"><h2 class="p-h">Your home, <br>left clean.</h2><p>Covered floors, stocked vans so most repairs finish in one visit, and a tidy exit.</p></div>
@@ -748,7 +752,7 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 <!-- ================= WORDS ================= -->
 <section class="words" id="words">
   <div class="wrap">
-    <div class="crew-row"><h2 class="h2">Neighbors ask for our plumbers by name.</h2><div class="art art-oval"><img src="https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/values-v1-img-1.2603161236276.png" data-par="0,-5,1" alt="The Prestige Plumbing Werks crew" width="1200" height="780" loading="lazy" decoding="async"></div></div>
+    <div class="crew-row"><h2 class="h2">Neighbors ask for our plumbers by name.</h2><div class="art art-oval"><img src="https://prestigeplumbingwerks.com/wp-content/uploads/2026/11/values-v1-img-1.2603161236276.png" data-par="0,-8,1" alt="The Prestige Plumbing Werks crew" width="1200" height="780" loading="lazy" decoding="async"></div></div>
     <div class="wall" id="wall"></div>
     <p class="more-links"><a href="/reviews/">Read every review</a><a href="https://www.google.com/maps?cid=9260472058519716244" target="_blank" rel="noopener">Review us on Google</a><a href="/staff-profiles/">Meet the team</a></p>
   </div>
@@ -810,7 +814,7 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 <section class="road" aria-label="Our vans">
   <div class="wrap">
     <figure style="background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAVACADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDm9M0+JpIWBDHI3Ka7OfQbW7RWjUR4XnFcvYSxjUU8uIjB5FdjJqqwCNCqoHOMntSehXxHH6nostkxUoSjHhu1ZMpTyjERnb0NdxqV3BcxeUbiPPPSuBuUl+0NHEC43YBHeplcSsTafqMlurSBFZh0zVW61y8uJQZGBCngdqKK0YkJZO9xL8zsAx5Aq1bzNbXRZedh4BooqVuHQ//Z)">
-      <picture><source type="image/webp" srcset="assets/van-900.webp 900w, assets/van-1536.webp 1536w" sizes="(max-width:1300px) 100vw, 1240px"><img src="assets/van-1536.jpg" srcset="assets/van-900.jpg 900w, assets/van-1536.jpg 1536w" sizes="(max-width:1300px) 100vw, 1240px" data-par="-4,-4,1.14" alt="A Prestige Plumbing Werks van on the road" width="1536" height="1024" loading="lazy" decoding="async"></picture>
+      <picture><source type="image/webp" srcset="assets/van-900.webp 900w, assets/van-1536.webp 1536w" sizes="(max-width:1300px) 100vw, 1240px"><img src="assets/van-1536.jpg" srcset="assets/van-900.jpg 900w, assets/van-1536.jpg 1536w" sizes="(max-width:1300px) 100vw, 1240px" data-par="-6,-5,1.18" alt="A Prestige Plumbing Werks van on the road" width="1536" height="1024" loading="lazy" decoding="async"></picture>
       <figcaption><b>Already on our way.</b><span>Fully stocked vans out of Burlington, so most repairs finish on the first visit.</span></figcaption>
     </figure>
   </div>
@@ -1045,7 +1049,7 @@ const _go = go; go = function(n, focus){ track("booking_step", {step:n, area:S.a
      compositor, perfectly smooth); otherwise an eased rAF loop. Offsets are % of the image,
      always smaller than the image's overscan, so the photo's edge never shows. --- */
   const parEls = [...document.querySelectorAll("[data-par]")];
-  const nativeTL = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+  const nativeTL = false;
   parEls.forEach(el => { const [x, y, s] = el.dataset.par.split(",").map(Number);
     el.style.setProperty("--px", x); el.style.setProperty("--py", y); el.style.setProperty("--s", s); });
   if (!reduce && parEls.length && !nativeTL){
@@ -1061,7 +1065,7 @@ const _go = go; go = function(n, focus){ track("booking_step", {step:n, area:S.a
         let t = (r.top + r.height / 2 - vh / 2) / ((vh + r.height) / 2);   // +1 entering .. -1 leaving
         t = Math.max(-1, Math.min(1, t));
         if (p.cur === null) p.cur = t;
-        p.cur += (t - p.cur) * 0.16;
+        p.cur += (t - p.cur) * 0.14;
         if (Math.abs(t - p.cur) > 0.0005) moving = true;
         p.el.style.transform = `translate3d(${(p.x * p.cur).toFixed(3)}%, ${(p.y * p.cur).toFixed(3)}%, 0) scale(${p.s})`;
       }

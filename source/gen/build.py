@@ -244,13 +244,13 @@ ALT = {"tech-van": "A Prestige plumber loading gear from a stocked service van",
 
 def round_img(name):
     h = 539 if name == "tub" else 520
-    return f'<div class="art round-img"><img src="{IMG}{name}.webp" alt="{ALT[name]}" width="520" height="{h}" loading="lazy" decoding="async" data-par="0,-5,1"></div>'
+    return f'<div class="art round-img"><img src="{IMG}{name}.webp" alt="{ALT[name]}" width="520" height="{h}" loading="lazy" decoding="async" data-par="0,-8,1"></div>'
 
 def wide_fig(kind, title, sub):
     if kind == "van":
-        img = f'<img src="{IMG}van-woods-1400.webp" srcset="{IMG}van-woods-800.webp 800w, {IMG}van-woods-1400.webp 1400w" sizes="(max-width:1300px) 100vw, 1240px" alt="A Prestige Plumbing Werks van parked on a wooded road" width="1400" height="849" loading="lazy" decoding="async" data-par="-3,-3,1.1">'
+        img = f'<img src="{IMG}van-woods-1400.webp" srcset="{IMG}van-woods-800.webp 800w, {IMG}van-woods-1400.webp 1400w" sizes="(max-width:1300px) 100vw, 1240px" alt="A Prestige Plumbing Werks van parked on a wooded road" width="1400" height="849" loading="lazy" decoding="async" data-par="-5,-4,1.16">'
     else:
-        img = f'<img src="{IMG}shop-1600.webp" srcset="{IMG}shop-800.webp 800w, {IMG}shop-1600.webp 1600w" sizes="(max-width:1300px) 100vw, 1240px" alt="The Prestige Plumbing Werks shop and vans at 256 Spielman Highway, Burlington" width="1600" height="525" loading="lazy" decoding="async" data-par="0,-4,1.12">'
+        img = f'<img src="{IMG}shop-1600.webp" srcset="{IMG}shop-800.webp 800w, {IMG}shop-1600.webp 1600w" sizes="(max-width:1300px) 100vw, 1240px" alt="The Prestige Plumbing Werks shop and vans at 256 Spielman Highway, Burlington" width="1600" height="525" loading="lazy" decoding="async" data-par="0,-6,1.16">'
     return f'<section class="road sec {kind}-fig" aria-label="{E(title)}"><div class="wrap"><figure>{img}<figcaption><b>{E(title)}</b><span>{E(sub)}</span></figcaption></figure></div></section>'
 
 # ------------------------------------------------------------ CSS + JS for inner pages
@@ -534,7 +534,7 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .f{grid-template-columns:1fr 1fr;gap:28px 20px}
   .f>div:first-child{grid-column:1 / -1}
   .legal nav{flex-wrap:wrap;gap:10px 18px}
-} /* parallax */ [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden} @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}} @supports (animation-timeline: view()){@media (prefers-reduced-motion:no-preference){[data-par]{animation:ppwPar linear both;animation-timeline:view();animation-range:cover 0% cover 100%}}} .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33} .road img{width:100%;height:100%;object-fit:cover}  .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
+} /* ambient motion: very soft, slow, compositor-only (individual scale/translate props compose with the parallax transform) */ @keyframes ppwFloat{from{translate:0 0;scale:1}to{translate:0 -7px;scale:1.018}} @keyframes ppwDrift{from{scale:1}to{scale:1.06}} @media (prefers-reduced-motion:no-preference){.art{animation:ppwFloat 6.5s ease-in-out infinite alternate}.art-oval,.split-media .art{animation-delay:-2.2s}.road img,.pc-img img,.tc-img img,.person-img img,.post-fig img{animation:ppwDrift 14s ease-in-out infinite alternate}.post-card:nth-child(3n+2) .pc-img img,.team-card:nth-child(3n+2) .tc-img img{animation-delay:-4.5s}.post-card:nth-child(3n) .pc-img img,.team-card:nth-child(3n) .tc-img img{animation-delay:-9s}}  /* parallax */ [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden} @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}} .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33} .road img{width:100%;height:100%;object-fit:cover}  .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
 /* ---------- standalone images sit centered on phones and tablets ---------- */
 @media (max-width:1100px){
   .person-img,.careers .round-img{justify-self:center;margin-inline:auto}
@@ -569,7 +569,7 @@ INNER_JS = r'''<script>
      compositor, perfectly smooth); otherwise an eased rAF loop. Offsets are % of the image,
      always smaller than the image's overscan, so the photo's edge never shows. --- */
   const parEls = [...document.querySelectorAll("main [data-par]")];
-  const nativeTL = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline: view()"));
+  const nativeTL = false;
   parEls.forEach(el => { const [x, y, s] = el.dataset.par.split(",").map(Number);
     el.style.setProperty("--px", x); el.style.setProperty("--py", y); el.style.setProperty("--s", s); });
   if (!reduce && parEls.length && !nativeTL){
@@ -585,7 +585,7 @@ INNER_JS = r'''<script>
         let t = (r.top + r.height / 2 - vh / 2) / ((vh + r.height) / 2);   // +1 entering .. -1 leaving
         t = Math.max(-1, Math.min(1, t));
         if (p.cur === null) p.cur = t;
-        p.cur += (t - p.cur) * 0.16;
+        p.cur += (t - p.cur) * 0.14;
         if (Math.abs(t - p.cur) > 0.0005) moving = true;
         p.el.style.transform = `translate3d(${(p.x * p.cur).toFixed(3)}%, ${(p.y * p.cur).toFixed(3)}%, 0) scale(${p.s})`;
       }
