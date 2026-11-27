@@ -163,7 +163,7 @@ def terms_card(title="Every job, every time"):
   <div class="o-head"><div><b>{E(title)}</b><span>{BIZ['street']}, {BIZ['city']}, CT</span></div></div>
   <ul class="o-lines">{rows}</ul>
   <div class="o-price"><span>Book</span><b>Online in four taps, or call {BIZ['phone']}</b></div>
-  <div class="stamp on" aria-hidden="true">NO FIX<br>NO PAY<br><span style="font-weight:500;font-size:10px">12-MO WARRANTY</span></div>
+  <div class="stamp on" aria-hidden="true"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="stTop" d="M 15,60 A 45,45 0 0 1 105,60"/><path id="stBot" d="M 8.5,60 A 51.5,51.5 0 0 0 111.5,60"/><filter id="stInk" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 1.12" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs><g filter="url(#stInk)" fill="currentColor" stroke="currentColor"><circle cx="60" cy="60" r="57" fill="none" stroke-width="3"/><circle cx="60" cy="60" r="41" fill="none" stroke-width="1.2"/><text font-size="9.2" font-weight="700" letter-spacing="1.6" stroke="none"><textPath href="#stTop" startOffset="50%" text-anchor="middle">PRESTIGE PLUMBING</textPath></text><text font-size="9.2" font-weight="700" letter-spacing="1.6" stroke="none"><textPath href="#stBot" startOffset="50%" text-anchor="middle">12-MONTH WARRANTY</textPath></text><circle cx="12" cy="60" r="1.9" stroke="none"/><circle cx="108" cy="60" r="1.9" stroke="none"/><text x="60" y="56" font-size="15" font-weight="800" text-anchor="middle" letter-spacing=".5" stroke="none">NO FIX</text><line x1="40" y1="61.5" x2="80" y2="61.5" stroke-width="1"/><text x="60" y="76" font-size="15" font-weight="800" text-anchor="middle" letter-spacing=".5" stroke="none">NO PAY</text></g></svg></div>
 </aside>'''
 
 def hero(crumbs, h1, lede, area="", cta="Book a plumber"):
@@ -534,7 +534,7 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .f{grid-template-columns:1fr 1fr;gap:28px 20px}
   .f>div:first-child{grid-column:1 / -1}
   .legal nav{flex-wrap:wrap;gap:10px 18px}
-}
+} .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
 /* ---------- standalone images sit centered on phones and tablets ---------- */
 @media (max-width:1100px){
   .person-img,.careers .round-img{justify-self:center;margin-inline:auto}
