@@ -94,6 +94,7 @@ def head(path, title, desc, ld, extra_css="", robots="index, follow, max-image-p
 <script>document.documentElement.classList.add("js");window.dataLayer=window.dataLayer||[];</script>
 </head>
 <body>
+<div class="sunlight" aria-hidden="true"><i class="panes"></i><i class="leaves"></i></div><script>(()=>{{const r=document.documentElement;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;let q=0;const u=()=>{{q=0;const h=r.scrollHeight-innerHeight;r.style.setProperty("--sunp",(h>0?Math.min(1,scrollY/h):0).toFixed(4))}};addEventListener("scroll",()=>{{if(!q)q=requestAnimationFrame(u)}},{{passive:true}});addEventListener("resize",u);addEventListener("load",u);u()}})()</script>
 <a class="skip-link" href="#main">Skip to content</a>
 '''
 
@@ -169,7 +170,6 @@ def terms_card(title="Every job, every time"):
 def hero(crumbs, h1, lede, area="", cta="Book a plumber"):
     href = f"/?area={area}#book" if area else "/#book"
     return f'''<section class="page-hero">
-  <div class="sunlight" aria-hidden="true"><i class="panes"></i><i class="leaves"></i></div>
   <div class="wrap">
     <div>
       {crumbs_html(crumbs)}
@@ -394,7 +394,7 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
 .more-links{margin-top:36px}
 .words .crew-row{margin-bottom:56px}
 /* ---------- slim hero (blog, team, legal) ---------- */
-.page-hero.slim{padding-bottom:calc(var(--sp) * .55)}
+.page-hero.slim{padding-bottom:calc(var(--sunp) * .55)}
 .page-hero.slim .wrap{grid-template-columns:1fr;max-width:var(--wrap)}
 .page-hero.slim h1.ph{max-width:22ch}
 .post-meta{margin-top:18px;color:var(--stone);font-size:16px}

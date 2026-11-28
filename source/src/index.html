@@ -510,6 +510,17 @@ html.glide{scroll-behavior:auto}
 .tile br{display:none}
 /* window light: fixed-size layer so it never moves content (CLS) */
 .sunlight{inset:auto;top:-80px;left:-5%;width:110%;height:1150px;contain:strict}
+/* window light across the whole page: one fixed layer that changes angle as you scroll,
+   like sun through a window while you walk through the house (--sunp = scroll progress 0..1) */
+:root{--sunp:0}
+.sunlight{position:fixed;inset:0;top:0;left:0;width:100%;height:100%;z-index:45;contain:strict;overflow:hidden;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%);mask-image:linear-gradient(180deg,transparent 0,#000 14%)}
+.sunlight .panes{right:auto;left:28%;top:-25%;width:95%;height:150%;animation:sunDrift 26s ease-in-out infinite alternate;will-change:transform;
+  transform:translateX(calc(var(--sunp) * -58%)) skewX(calc(-32deg + var(--sunp) * 26deg)) rotate(calc(-7deg + var(--sunp) * 9deg))}
+.sunlight .leaves{right:auto;left:52%;top:-8%;translate:calc(var(--sunp) * -44vw) calc(var(--sunp) * 12vh)}
+@keyframes sunDrift{from{translate:0 0}to{translate:-3% 1%}}
+@media (prefers-reduced-motion:reduce){.sunlight .panes{transform:skewX(-24deg) rotate(-4deg)}}
+@media (max-width:640px){.sunlight .panes{left:18%;width:120%}.sunlight .leaves{left:40%;width:70%}}
 /* pre-framed brand graphics: show them whole, never crop */
 .art{display:flex;justify-content:center;align-items:center}
 .art img{width:100%;height:auto;object-fit:contain;display:block}
@@ -586,6 +597,7 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 </style>
 </head>
 <body>
+<div class="sunlight" aria-hidden="true"><i class="panes"></i><i class="leaves"></i></div><script>(()=>{const r=document.documentElement;if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;let q=0;const u=()=>{q=0;const h=r.scrollHeight-innerHeight;r.style.setProperty("--sunp",(h>0?Math.min(1,scrollY/h):0).toFixed(4))};addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(u)},{passive:true});addEventListener("resize",u);addEventListener("load",u);u()})()</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></symbol>
@@ -637,7 +649,6 @@ h1,h2,.q,.p-h,.sentence,.word p{text-wrap:balance}
 <main id="main">
 <!-- ================= THE DESK: booking is the homepage ================= -->
 <section class="desk" aria-label="Book a plumber">
-  <div class="sunlight" aria-hidden="true"><i class="panes"></i><i class="leaves"></i></div>
   <div class="wrap">
     <div class="q-area">
       <div class="stepline" aria-live="polite">
