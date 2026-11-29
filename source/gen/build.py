@@ -579,14 +579,15 @@ html[data-theme=night] body{background:
 /* daylight: same soft window panes as the night, in warm sunlight instead of moonlight */
 html:not([data-theme=night]) .sunlight{mix-blend-mode:soft-light;opacity:1}
 html:not([data-theme=night]) .sunlight .panes{filter:blur(10px);background:
-  linear-gradient(90deg,rgba(255,246,228,.95) 0 31%,transparent 31% 33.5%,rgba(255,246,228,.95) 33.5% 64%,transparent 64% 66.5%,rgba(255,246,228,.95) 66.5%);
-  -webkit-mask-image:linear-gradient(0deg,#000 0 46%,transparent 46% 49%,#000 49%);mask-image:linear-gradient(0deg,#000 0 46%,transparent 46% 49%,#000 49%)}
+  linear-gradient(90deg,rgba(255,246,228,.8) 0 31%,transparent 31% 33.5%,rgba(255,246,228,.8) 33.5% 64%,transparent 64% 66.5%,rgba(255,246,228,.8) 66.5%);
+  -webkit-mask-image:none;mask-image:none}
 html:not([data-theme=night]) .sunlight .leaves{opacity:0}
+/* solid-color panels and photos sit above the window light so they keep their true color */
+.club-in,.cta-band,.road figure,.word.dark,.btn-ox{position:relative;z-index:46}
 /* moonlight through the window instead of sun: cool light patches, screen blend */
 html[data-theme=night] .sunlight{mix-blend-mode:screen;opacity:.85}
 html[data-theme=night] .sunlight .panes{filter:blur(10px);background:
-  linear-gradient(90deg,rgba(150,185,235,.075) 0 31%,transparent 31% 33.5%,rgba(150,185,235,.075) 33.5% 64%,transparent 64% 66.5%,rgba(150,185,235,.075) 66.5%),
-  linear-gradient(0deg,transparent 0 46%,rgba(0,0,0,.9) 46% 49%,transparent 49%)}
+  linear-gradient(90deg,rgba(150,185,235,.075) 0 31%,transparent 31% 33.5%,rgba(150,185,235,.075) 33.5% 64%,transparent 64% 66.5%,rgba(150,185,235,.075) 66.5%)}
 html[data-theme=night] .sunlight .leaves{opacity:0}
 /* surfaces */
 html[data-theme=night] .tile{background:rgba(29,33,38,.72);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 0 0 1px var(--rule),0 18px 40px -30px rgba(0,0,0,.6)}
