@@ -576,6 +576,8 @@ html[data-theme=night]{color-scheme:dark;
 html[data-theme=night] body{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
   linear-gradient(180deg,#0F1622 0%,#131A23 300px,var(--bone) 720px)}
+/* the promises band fades in and out of the page instead of starting on a hard edge */
+.promises{background:linear-gradient(180deg,rgba(228,238,249,0) 0%,rgba(228,238,249,.6) 22%,rgba(228,238,249,.85) 50%,rgba(228,238,249,.6) 78%,rgba(228,238,249,0) 100%)}
 /* daylight: same soft window panes as the night, in warm sunlight instead of moonlight */
 html:not([data-theme=night]) .sunlight{mix-blend-mode:soft-light;opacity:1}
 html:not([data-theme=night]) .sunlight .panes{filter:blur(10px);background:
@@ -600,7 +602,7 @@ html[data-theme=night] .chip[aria-pressed="true"]{background:var(--ink);color:#1
 html[data-theme=night] .order{box-shadow:0 0 0 1px var(--rule),0 40px 70px -40px rgba(0,0,0,.8)}
 html[data-theme=night] .o-head,html[data-theme=night] .o-price{border-color:var(--ink)}
 html[data-theme=night] .stamp{mix-blend-mode:normal}
-html[data-theme=night] .promises{background:linear-gradient(180deg,#141D29,#151A21)}
+html[data-theme=night] .promises{background:linear-gradient(180deg,rgba(22,30,41,0) 0%,rgba(22,30,41,.55) 22%,rgba(22,30,41,.8) 50%,rgba(22,30,41,.55) 78%,rgba(22,30,41,0) 100%)}
 html[data-theme=night] .promise{border-top-color:rgba(236,230,222,.16)}
 html[data-theme=night] .word{background:var(--paper);box-shadow:0 0 0 1px var(--rule)}
 html[data-theme=night] .word.dark{background:#252B33;color:var(--ink)}
