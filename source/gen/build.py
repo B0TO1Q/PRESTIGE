@@ -576,6 +576,12 @@ html[data-theme=night]{color-scheme:dark;
 html[data-theme=night] body{background:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
   linear-gradient(180deg,#0F1622 0%,#131A23 300px,var(--bone) 720px)}
+/* daylight: same soft window panes as the night, in warm sunlight instead of moonlight */
+html:not([data-theme=night]) .sunlight{mix-blend-mode:soft-light;opacity:1}
+html:not([data-theme=night]) .sunlight .panes{filter:blur(10px);background:
+  linear-gradient(90deg,rgba(255,246,228,.95) 0 31%,transparent 31% 33.5%,rgba(255,246,228,.95) 33.5% 64%,transparent 64% 66.5%,rgba(255,246,228,.95) 66.5%);
+  -webkit-mask-image:linear-gradient(0deg,#000 0 46%,transparent 46% 49%,#000 49%);mask-image:linear-gradient(0deg,#000 0 46%,transparent 46% 49%,#000 49%)}
+html:not([data-theme=night]) .sunlight .leaves{opacity:0}
 /* moonlight through the window instead of sun: cool light patches, screen blend */
 html[data-theme=night] .sunlight{mix-blend-mode:screen;opacity:.85}
 html[data-theme=night] .sunlight .panes{filter:blur(10px);background:
