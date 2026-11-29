@@ -108,6 +108,7 @@ def header(cur=""):
   <div class="wrap">
     <a class="badge" href="/" aria-label="Prestige Plumbing Werks home"><img src="{BIZ['logo']}" alt="Prestige Plumbing Werks" width="120" height="42" fetchpriority="high"></a>
     <nav class="main-nav" aria-label="Main">{links}<a class="tel" href="tel:{BIZ['tel']}">{BIZ['phone']}</a></nav>
+    <button class="theme-t" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
     <details class="mnav"><summary>Menu</summary><nav aria-label="Mobile">{mlinks}<a href="tel:{BIZ['tel']}">Call {BIZ['phone']}</a><a class="btn btn-dark" href="/#book">Book a plumber</a></nav></details>
   </div>
 </header>
@@ -208,13 +209,27 @@ def page(path, title, desc, ld, body, cur="", book="/#book", robots=None):
     if robots: NOINDEX.add(path)
     return head(path, title, desc, ld, robots=robots or "index, follow, max-image-preview:large") + header(cur) + bar(book) + f'<main id="main">{body}</main>\n' + footer() + SPRITE + INNER_JS + "\n</body>\n</html>\n"
 
+THEME_BOOT = '<script>(function(){var t;try{t=localStorage.getItem("ppw-theme")}catch(e){}if(t!=="day"&&t!=="night"){var h=new Date().getHours();t=(h>=19||h<6)?"night":"day"}document.documentElement.setAttribute("data-theme",t);var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.content=t==="night"?"#15181C":"#F5F0EB"})();</script>'
+THEME_JS = '<script>(function(){var r=document.documentElement,b=document.querySelectorAll("[data-theme-toggle]");\nfunction label(){var n=r.getAttribute("data-theme")==="night";b.forEach(function(x){var l=n?"Switch to day mode":"Switch to night mode";x.setAttribute("aria-label",l);x.title=l;x.setAttribute("aria-pressed",n)});var m=document.querySelector(\'meta[name="theme-color"]\');if(m)m.content=n?"#15181C":"#F5F0EB"}\nfunction set(t){r.classList.add("theme-anim");r.setAttribute("data-theme",t);try{localStorage.setItem("ppw-theme",t)}catch(e){}label();setTimeout(function(){r.classList.remove("theme-anim")},700);if(window.dataLayer)dataLayer.push({event:"theme_toggle",theme:t})}\nb.forEach(function(x){x.addEventListener("click",function(){set(r.getAttribute("data-theme")==="night"?"day":"night")})});label();})();</script>'
+
 def finalize(path, h):
     """Local images with live-site fallback, relative links (works on any host or subfolder), staging noindex."""
+    h = h.replace("<head>", "<head>\n" + THEME_BOOT, 1)
+    h = h.replace("</body>", THEME_JS + "\n</body>", 1)
     for hot, loc in LOCAL_IMG.items():
         loc, fb = loc if isinstance(loc, tuple) else (loc, hot)
         h = re.sub(r'<img([^>]*?) src="' + re.escape(hot) + '"',
                    lambda m: f'<img{m.group(1)} src="/{loc}" data-fb="{fb}" onerror="ppwImg(this)"', h)
         h = h.replace(f'href="{hot}"', f'href="/{loc}"')
+    # night mode: a light-logo twin next to every dark logo (CSS shows one or the other)
+    def _twin(m):
+        a, z = m.group(1), m.group(2)
+        lightfb = HOT + "light-logo-v1.png.2603160651116.webp"
+        darkfb = HOT + "dark-logo-v1.png.2603160651109.webp"
+        z_night = z.replace(darkfb, lightfb).replace(' fetchpriority="high"', '')
+        return (f'<img class="logo-day"{a}src="/assets/img/web/logo-dark.webp"{z}>'
+                f'<img class="logo-night"{a}src="/assets/img/logo.webp" loading="lazy"{z_night}>')
+    h = re.sub(r'<img([^>]*?)src="/assets/img/web/logo-dark[.]webp"([^>]*)>', _twin, h)
     if 'ppwImg(' in h:
         h = h.replace("</head>", '<script>function ppwImg(i){if(i.dataset.fb){i.src=i.dataset.fb;i.removeAttribute("data-fb")}else{var a=i.closest(".art,.badge");(a||i).style.visibility="hidden"}}</script>\n</head>', 1)
     depth = 0 if path.endswith(".html") else len([x for x in path.split("/") if x])
@@ -394,7 +409,7 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
 .more-links{margin-top:36px}
 .words .crew-row{margin-bottom:56px}
 /* ---------- slim hero (blog, team, legal) ---------- */
-.page-hero.slim{padding-bottom:calc(var(--sunp) * .55)}
+.page-hero.slim{padding-bottom:calc(var(--sp) * .55)}
 .page-hero.slim .wrap{grid-template-columns:1fr;max-width:var(--wrap)}
 .page-hero.slim h1.ph{max-width:22ch}
 .post-meta{margin-top:18px;color:var(--stone);font-size:16px}
@@ -534,7 +549,79 @@ SHARED_CSS = SHARED_CSS + INNER_CSS + r'''
   .f{grid-template-columns:1fr 1fr;gap:28px 20px}
   .f>div:first-child{grid-column:1 / -1}
   .legal nav{flex-wrap:wrap;gap:10px 18px}
-} /* ambient motion: very soft, slow, compositor-only (individual scale/translate props compose with the parallax transform) */ @keyframes ppwFloat{from{translate:0 0;scale:1}to{translate:0 -7px;scale:1.018}} @keyframes ppwDrift{from{scale:1}to{scale:1.06}} @media (prefers-reduced-motion:no-preference){.art{animation:ppwFloat 6.5s ease-in-out infinite alternate}.art-oval,.split-media .art{animation-delay:-2.2s}.road img,.pc-img img,.tc-img img,.person-img img,.post-fig img{animation:ppwDrift 14s ease-in-out infinite alternate}.post-card:nth-child(3n+2) .pc-img img,.team-card:nth-child(3n+2) .tc-img img{animation-delay:-4.5s}.post-card:nth-child(3n) .pc-img img,.team-card:nth-child(3n) .tc-img img{animation-delay:-9s}}  /* parallax */ [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden} @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}} .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33} .road img{width:100%;height:100%;object-fit:cover}  .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
+}
+/* ================= NIGHT MODE: the same home after dark =================
+   Night sky   #101722  top of page      Wall   #15181C   page
+   Linen       #1D2126  cards, order     Ink    #ECE6DE   text
+   Stone       #A8A198  secondary        Rule   #2F343A
+   Lamp crimson #E4716B text accents (brand crimson stays on deep panels)
+   Pipeline Blue #8EBEEF  moonlight */
+.theme-t{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:0 0 46px;box-shadow:inset 0 0 0 1.5px var(--rule);color:var(--ink);background:transparent;transition:box-shadow .2s,background .2s}
+.theme-t:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.theme-t svg{width:20px;height:20px;grid-area:1/1;transition:opacity .35s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.theme-t .moon{opacity:1;transform:none}.theme-t .sun{opacity:0;transform:rotate(-90deg) scale(.6)}
+html[data-theme=night] .theme-t .moon{opacity:0;transform:rotate(90deg) scale(.6)}
+html[data-theme=night] .theme-t .sun{opacity:1;transform:none}
+.top .wrap{gap:18px}
+.top .theme-t{margin-left:auto;margin-right:-4px}
+.top nav.main-nav + .theme-t{margin-left:0}
+.logo-night{display:none!important}
+html[data-theme=night] .logo-day{display:none!important}
+html[data-theme=night] .logo-night{display:inline-block!important}
+html.theme-anim,html.theme-anim body,html.theme-anim body *{transition:background-color .6s ease,color .6s ease,border-color .6s ease,box-shadow .6s ease,fill .6s ease!important}
+
+html[data-theme=night]{color-scheme:dark;
+  --bone:#15181C;--paper:#1D2126;--ink:#ECE6DE;--stone:#A8A198;--rule:#2F343A;--sky:#18202B;--sage:#8EBEEF;
+  --spruce:#ECE6DE;--spruce-2:#ffffff;--spruce-lt:#1E2833;--crimson:#E4716B;--brass:#E4716B}
+html[data-theme=night] body{background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .8 0 0 0 0 .85 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+  linear-gradient(180deg,#0F1622 0%,#131A23 300px,var(--bone) 720px)}
+/* moonlight through the window instead of sun: cool light patches, screen blend */
+html[data-theme=night] .sunlight{mix-blend-mode:screen;opacity:.85}
+html[data-theme=night] .sunlight .panes{filter:blur(10px);background:
+  linear-gradient(90deg,rgba(150,185,235,.075) 0 31%,transparent 31% 33.5%,rgba(150,185,235,.075) 33.5% 64%,transparent 64% 66.5%,rgba(150,185,235,.075) 66.5%),
+  linear-gradient(0deg,transparent 0 46%,rgba(0,0,0,.9) 46% 49%,transparent 49%)}
+html[data-theme=night] .sunlight .leaves{opacity:0}
+/* surfaces */
+html[data-theme=night] .tile{background:rgba(29,33,38,.72);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 0 0 1px var(--rule),0 18px 40px -30px rgba(0,0,0,.6)}
+html[data-theme=night] .tile:hover{background:rgba(36,41,47,.92)}
+html[data-theme=night] .tile[aria-pressed="true"]{background:var(--ink);color:#15181C}
+html[data-theme=night] .tile[aria-pressed="true"] small{color:#55514c}
+html[data-theme=night] .tile.urgent b{color:#F08A84}
+html[data-theme=night] .chip,html[data-theme=night] .when,html[data-theme=night] .in,html[data-theme=night] .coupon{background:rgba(29,33,38,.85)}
+html[data-theme=night] .chip[aria-pressed="true"]{background:var(--ink);color:#15181C}
+html[data-theme=night] .order{box-shadow:0 0 0 1px var(--rule),0 40px 70px -40px rgba(0,0,0,.8)}
+html[data-theme=night] .o-head,html[data-theme=night] .o-price{border-color:var(--ink)}
+html[data-theme=night] .stamp{mix-blend-mode:normal}
+html[data-theme=night] .promises{background:linear-gradient(180deg,#141D29,#151A21)}
+html[data-theme=night] .promise{border-top-color:rgba(236,230,222,.16)}
+html[data-theme=night] .word{background:var(--paper);box-shadow:0 0 0 1px var(--rule)}
+html[data-theme=night] .word.dark{background:#252B33;color:var(--ink)}
+html[data-theme=night] .word.dark footer,html[data-theme=night] .word.dark figcaption{color:#9fb6cc}
+html[data-theme=night] .word.dark footer b,html[data-theme=night] .word.dark figcaption b{color:#fff}
+html[data-theme=night] .club-in,html[data-theme=night] .cta-band{background:linear-gradient(160deg,#5c0b0b,#4a0808 50%,#320505)}
+html[data-theme=night] .perks li{background:#470909}
+html[data-theme=night] .club-in{color:#F5F0EB}
+html[data-theme=night] .club .cost span{color:#e7c9c9}
+html[data-theme=night] .club .btn,html[data-theme=night] .btn-light{background:#F1EAE2;color:#7a0d0d}
+html[data-theme=night] .btn-ox{background:#A3221D;color:#fff}
+html[data-theme=night] .btn-dark{background:var(--ink);color:#15181C}
+html[data-theme=night] .btn-dark:hover{background:#fff}
+html[data-theme=night] .bar{background:rgba(21,24,28,.84);box-shadow:0 1px 0 var(--rule)}
+html[data-theme=night] .prose p,html[data-theme=night] .career-block p{color:#CFC8BF}
+html[data-theme=night] .prose p:first-child{color:var(--ink)}
+html[data-theme=night] .article{color:#D3CCC3}
+html[data-theme=night] .steps li::before{background:var(--ink);color:#15181C}
+html[data-theme=night] .faq summary::after{border-color:var(--ink)}
+html[data-theme=night] .road figure{background-color:#0d1014}
+html[data-theme=night] .pc-img,html[data-theme=night] .tc-img,html[data-theme=night] .person-img,html[data-theme=night] .post-fig{background:#1E2631}
+html[data-theme=night] .area p.sentence a{text-decoration-color:rgba(142,190,239,.55)}
+html[data-theme=night] .tile svg,html[data-theme=night] .when svg{color:#8EBEEF}
+html[data-theme=night] .mnav summary{box-shadow:inset 0 0 0 1.5px var(--ink)}
+html[data-theme=night] .warn{background:#3a1a1a;color:#F3C4C0}
+html[data-theme=night] .skip-link{background:var(--ink);color:#15181C}
+html[data-theme=night] .art img,html[data-theme=night] .road img,html[data-theme=night] .pc-img img,html[data-theme=night] .tc-img img,html[data-theme=night] .person-img img{filter:brightness(.92)}
+ /* ambient motion: very soft, slow, compositor-only (individual scale/translate props compose with the parallax transform) */ @keyframes ppwFloat{from{translate:0 0;scale:1}to{translate:0 -7px;scale:1.018}} @keyframes ppwDrift{from{scale:1}to{scale:1.06}} @media (prefers-reduced-motion:no-preference){.art{animation:ppwFloat 6.5s ease-in-out infinite alternate}.art-oval,.split-media .art{animation-delay:-2.2s}.road img,.pc-img img,.tc-img img,.person-img img,.post-fig img{animation:ppwDrift 14s ease-in-out infinite alternate}.post-card:nth-child(3n+2) .pc-img img,.team-card:nth-child(3n+2) .tc-img img{animation-delay:-4.5s}.post-card:nth-child(3n) .pc-img img,.team-card:nth-child(3n) .tc-img img{animation-delay:-9s}}  /* parallax */ [data-par]{will-change:transform;transform:translate3d(0,0,0) scale(var(--s,1));backface-visibility:hidden} @keyframes ppwPar{from{transform:translate3d(calc(var(--px) * 1%),calc(var(--py) * 1%),0) scale(var(--s))}to{transform:translate3d(calc(var(--px) * -1%),calc(var(--py) * -1%),0) scale(var(--s))}} .road figure{transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);background-color:#2a2f33} .road img{width:100%;height:100%;object-fit:cover}  .stamp{border:0!important;border-radius:0;display:block;font-family:inherit;width:104px;height:104px} .stamp::before{display:none} .stamp svg{display:block;width:100%;height:100%;overflow:visible}.stamp.on{opacity:1}.stamp{mix-blend-mode:multiply} .stamp text{font-family:"Hanken Grotesk",system-ui,sans-serif} .order .stamp{right:26px;bottom:62px} .terms .stamp{width:92px;height:92px;top:22px;right:22px} @media (max-width:640px){.order .stamp{width:84px;height:84px;right:22px;bottom:92px}.terms .stamp{width:78px;height:78px}} 
 /* ---------- standalone images sit centered on phones and tablets ---------- */
 @media (max-width:1100px){
   .person-img,.careers .round-img{justify-self:center;margin-inline:auto}
